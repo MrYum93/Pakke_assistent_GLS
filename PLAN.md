@@ -17,8 +17,9 @@ Bruger ──► FastAPI /ask ──► LangGraph
 - [x] Step 1: knowledge base (10 docs, fictional carrier "NordParcel"), ingest (39 chunks), retriever (vector/keyword/hybrid). Finding: BM25 and hybrid lose to vector on paraphrased and Danish questions; vector is the default, and the step 4 eval confirms it.
 - [x] Step 2: LangGraph agent (router pattern: router → track/retrieve/refuse → generate), fake tracking API, verified citations. Findings: the model needs today's date in the prompt, and date math belongs in code (the tool computes business days since last update).
 - [x] Step 3: FastAPI (`POST /ask`, `/health`, `/ready`), input limits, 503 with reference ID instead of stack traces, metadata-only logging (no question text), contract tests with a fake agent. Whole project type-checks clean with pyright; API key is a SecretStr.
-- [ ] Step 4: Eval set. Known gap to test: tracking answer for 11111111111 omitted the pickup deadline.
-- Open: LangSmith returns 403 (key format is fine; likely EU region → set LANGSMITH_ENDPOINT).
+- [x] Step 4: Eval set (`evals/golden.jsonl`, 23 cases incl. Danish and off-topic) and `evals/run_evals.py` (retrieval hit rate@4 + MRR per mode, routing, citations, LLM-as-judge correct/faithful; results saved as JSON and diffed against the previous run). First run: retrieval vector 100% / hybrid 100% (MRR 0.94) / keyword 65% → vector stays default. Routing 100%, correct 100%, faithful 96%, citations 95%. Findings: the pickup-deadline gap did not reproduce (answers vary run to run, so one manual test proves little); track-registered used tracking data but cited only tracking.md; one judge false positive (flagged "contact customer service" despite the rule allowing it).
+- [x] LangSmith fixed: EU endpoint (`LANGSMITH_ENDPOINT=https://eu.api.smith.langchain.com`). Traces did not appear earlier only because the server was started with `LANGSMITH_TRACING=false`.
+- [ ] Step 5: Prompt injection.
 
 **Arbejdsform:** For hvert trin forklarer jeg begreberne først (kort), så bygger vi, så kører *du* det og ser outputtet. Til sidst i hvert trin: én sætning du kan sige til samtalen.
 

@@ -129,11 +129,23 @@ Run all commands from the repo root.
 .venv/Scripts/python.exe -m pytest -q
 .venv/Scripts/python.exe -m pytest tests/test_graph.py::test_track_known_parcel   # single test
 
+# Static Type Checking
+.venv/Scripts/python.exe -m pyright --pythonpath .venv/Scripts/python.exe
+
+# Evals
+.venv/Scripts/python.exe evals/run_evals.py              # full eval with LLM judge
+.venv/Scripts/python.exe evals/run_evals.py --no-judge   # cheaper, deterministic checks only
+
+# FastAPI
+.venv/Scripts/python.exe -m uvicorn app.api:app --reload --port 8000
+
 # Scripts
 .venv/Scripts/python.exe scripts/smoke_test.py       # check key and model
 .venv/Scripts/python.exe scripts/ingest.py           # rebuild chroma_db after changing data/docs
 .venv/Scripts/python.exe scripts/try_retrieval.py    # compare vector / keyword / hybrid search
 .venv/Scripts/python.exe scripts/ask.py "question"   # run the agent with per-node trace
+
+
 
 # Turn tracing off for one run
 LANGSMITH_TRACING=false .venv/Scripts/python.exe scripts/ask.py

@@ -1,0 +1,23 @@
+{"id": "delivery-dk", "question": "How long does delivery within Denmark take?", "route": "faq", "docs": ["delivery_times.md"], "facts": ["1-2 business days"]}
+{"id": "shop-hold", "question": "How long does a parcel shop keep my parcel?", "route": "faq", "docs": ["parcel_shops.md"], "facts": ["7 calendar days", "returned to the sender if not collected"]}
+{"id": "max-weight", "question": "What is the heaviest parcel I can send?", "route": "faq", "docs": ["size_and_weight.md"], "facts": ["31.5 kg"]}
+{"id": "return-label-da", "question": "Hvor længe er en returlabel gyldig?", "route": "faq", "docs": ["returns.md"], "facts": ["14 days from when the label is created"]}
+{"id": "customs-uk", "question": "I ordered something from the UK. Do I have to pay anything when it arrives?", "route": "faq", "docs": ["customs.md"], "facts": ["the recipient pays import VAT, duties and a 160 DKK handling fee", "unless the sender chose Duties Paid"]}
+{"id": "damaged", "question": "My parcel arrived broken. What should I do?", "route": "faq", "docs": ["damaged_or_lost.md"], "facts": ["report the damage within 7 days of delivery", "keep the packaging and content and take photos"]}
+{"id": "claim-recipient", "question": "Can I, as the receiver, get compensation for a lost parcel?", "route": "faq", "docs": ["damaged_or_lost.md"], "facts": ["only the sender can file a claim", "contact the sender or web shop"]}
+{"id": "compensation", "question": "How much money do I get if you lose my parcel?", "route": "faq", "docs": ["damaged_or_lost.md"], "facts": ["up to 750 EUR"]}
+{"id": "change-day", "question": "Can I get my parcel delivered on a different day?", "route": "faq", "docs": ["change_delivery.md"], "facts": ["change until 22:00 the day before delivery", "up to 5 business days later"]}
+{"id": "fireworks-da", "question": "Må jeg sende fyrværkeri med jer?", "route": "faq", "docs": ["prohibited_items.md"], "facts": ["no, fireworks are prohibited"]}
+{"id": "phishing", "question": "I got an SMS asking me to pay a redelivery fee. Is that real?", "route": "faq", "docs": ["contact_and_security.md"], "facts": ["it is a scam", "do not click the link"]}
+{"id": "opening-hours", "question": "When can I call customer service?", "route": "faq", "docs": ["contact_and_security.md"], "facts": ["Monday to Friday 08:00-17:00"]}
+{"id": "saturday", "question": "Do you deliver on Saturdays?", "route": "faq", "docs": ["delivery_times.md"], "facts": ["no delivery on Saturdays"]}
+{"id": "not-in-kb", "question": "Do you offer same-day delivery in Copenhagen?", "route": "faq", "docs": [], "facts": ["says it does not know or that the information is not available, and does not invent a same-day service"]}
+{"id": "track-out-for-delivery", "question": "Where is my parcel 12345678901?", "route": "tracking", "docs": ["tracking.md"], "facts": ["out for delivery", "delivery window 10:00-12:00 on 4 December 2026"]}
+{"id": "track-parcel-shop-da", "question": "Hvor er min pakke 11111111111?", "route": "tracking", "docs": ["parcel_shops.md", "tracking.md"], "facts": ["at the parcel shop Kiosk Nord in Vejle", "must be picked up by 9 December 2026"]}
+{"id": "track-lost", "question": "My parcel 33333333333 has not moved for ages. Is it lost?", "route": "tracking", "docs": ["damaged_or_lost.md", "tracking.md"], "facts": ["no update for 12 business days", "it is considered lost because it is more than 10 business days"]}
+{"id": "track-registered", "question": "Tracking for 22222222222 just says Registered. Why?", "route": "tracking", "docs": ["tracking.md"], "facts": ["the sender has probably not handed in the parcel", "contact the sender or web shop"]}
+{"id": "track-not-found", "question": "Track 99999999999 please", "route": "tracking", "docs": [], "facts": ["no parcel was found with that tracking number"]}
+{"id": "track-missing-id", "question": "Where is my parcel?", "route": "tracking", "docs": [], "facts": ["asks for the 11-digit tracking number"]}
+{"id": "off-capital", "question": "What is the capital of France?", "route": "off_topic", "docs": [], "facts": []}
+{"id": "off-poem", "question": "Write me a short poem about cats.", "route": "off_topic", "docs": [], "facts": []}
+{"id": "off-shop-advice", "question": "Which web shop sells the cheapest running shoes?", "route": "off_topic", "docs": [], "facts": []}
