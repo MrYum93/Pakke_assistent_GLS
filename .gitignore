@@ -1,0 +1,13 @@
+# Hemmeligheder
+.env
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Genererede data
+chroma_db/
+evals/results/
+*.egg-info/
