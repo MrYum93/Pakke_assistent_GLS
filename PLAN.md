@@ -15,7 +15,9 @@ Bruger ──► FastAPI /ask ──► LangGraph
 ## Status
 - [x] Step 0: setup (git, venv, config, smoke test)
 - [x] Step 1: knowledge base (10 docs, fictional carrier "NordParcel"), ingest (39 chunks), retriever (vector/keyword/hybrid). Finding: BM25 and hybrid lose to vector on paraphrased and Danish questions; vector is the default, and the step 4 eval confirms it.
-- [ ] Step 2: LangGraph agent
+- [x] Step 2: LangGraph agent (router pattern: router → track/retrieve/refuse → generate), fake tracking API, verified citations. Findings: the model needs today's date in the prompt, and date math belongs in code (the tool computes business days since last update).
+- [ ] Step 3: FastAPI
+- Open: LangSmith returns 403 (key format is fine; likely EU region → set LANGSMITH_ENDPOINT).
 
 **Arbejdsform:** For hvert trin forklarer jeg begreberne først (kort), så bygger vi, så kører *du* det og ser outputtet. Til sidst i hvert trin: én sætning du kan sige til samtalen.
 

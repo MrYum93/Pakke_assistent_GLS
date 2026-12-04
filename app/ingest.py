@@ -1,6 +1,6 @@
 """Ingest pipeline: markdown files -> chunks -> embeddings -> Chroma index.
 
-Run it with:  .venv\\Scripts\\python.exe scripts\\ingest.py
+Run it with:  .venv/Scripts/python.exe scripts/ingest.py
 Re-run it whenever a file in data/docs changes.
 """
 

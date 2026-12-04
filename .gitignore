@@ -11,3 +11,6 @@ __pycache__/
 chroma_db/
 evals/results/
 *.egg-info/
+
+# LangGraph Studio local server
+.langgraph_api/

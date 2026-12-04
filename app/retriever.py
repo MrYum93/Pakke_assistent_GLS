@@ -66,7 +66,7 @@ class Retriever:
     def __init__(self) -> None:
         chroma_dir = get_settings().chroma_dir
         if not chroma_dir.exists():
-            raise RuntimeError("No index found. Run: .venv\\Scripts\\python.exe scripts\\ingest.py")
+            raise RuntimeError("No index found. Run: .venv/Scripts/python.exe scripts/ingest.py")
         self.store = Chroma(
             collection_name=COLLECTION, embedding_function=get_embeddings(), persist_directory=str(chroma_dir)
         )

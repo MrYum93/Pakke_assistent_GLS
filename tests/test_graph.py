@@ -1,0 +1,64 @@
+"""Tests for the deterministic parts of the agent. No API key or network needed."""
+
+from datetime import date
+
+import pytest
+
+from app.graph import build_graph, cited_sources, route_after_router
+from app.tools import extract_parcel_id, track_parcel
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        ("Where is 12345678901?", "12345678901"),
+        ("Nummeret er 3333 3333 333", "33333333333"),
+        ("id: 1234-5678-901", "12345678901"),
+        ("Where is my parcel?", None),
+        ("Call +45 70 00 00 00", None),  # 10 digits: a phone number, not a parcel
+        ("123456789012", None),  # 12 digits
+    ],
+)
+def test_extract_parcel_id(text, expected):
+    assert extract_parcel_id(text) == expected
+
+
+def test_track_known_parcel():
+    result = track_parcel("12345678901")
+    assert result["ok"] and result["status"] == "Out for delivery"
+
+
+def test_track_counts_business_days_since_update():
+    # 18 Nov 2026 (Wed) -> 4 Dec 2026 (Fri): 12 weekdays, more than the 10 that make a parcel lost.
+    result = track_parcel("33333333333", today=date(2026, 12, 4))
+    assert result["business_days_since_update"] == 12
+
+
+def test_track_rejects_invalid_id_before_lookup():
+    assert track_parcel("1234; DROP TABLE")["error"] == "invalid_id"
+
+
+def test_track_unknown_parcel():
+    assert track_parcel("99999999999")["error"] == "not_found"
+
+
+@pytest.mark.parametrize("route, node", [("faq", "retrieve"), ("tracking", "track"), ("off_topic", "refuse")])
+def test_route_after_router(route, node):
+    assert route_after_router({"route": route}) == node
+
+
+def test_cited_sources_drops_hallucinated_files():
+    answer = "Kept 7 days [parcel_shops.md]. Also [made_up.md] and [tracking_api]. Again [parcel_shops.md]."
+    assert cited_sources(answer, {"parcel_shops.md", "tracking_api"}) == ["parcel_shops.md", "tracking_api"]
+
+
+def test_cited_sources_handles_several_in_one_bracket():
+    assert cited_sources("See [tracking.md, tracking_api].", {"tracking.md", "tracking_api"}) == [
+        "tracking.md",
+        "tracking_api",
+    ]
+
+
+def test_graph_compiles_with_expected_nodes():
+    nodes = set(build_graph().get_graph().nodes)
+    assert {"router", "track", "retrieve", "generate", "refuse"} <= nodes

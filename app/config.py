@@ -1,7 +1,7 @@
-"""Central konfiguration. Alt der varierer mellem miljøer (dev/test/prod) kommer herfra.
+"""Central configuration. Everything that differs between environments (dev/test/prod) comes from here.
 
-pydantic-settings læser .env og miljøvariabler og validerer typerne. Mangler GOOGLE_API_KEY,
-fejler programmet ved opstart i stedet for midt i et kald.
+pydantic-settings reads .env and environment variables and validates the types. If GOOGLE_API_KEY
+is missing, the program fails at startup instead of in the middle of a call (fail fast).
 """
 
 from functools import lru_cache
@@ -13,7 +13,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ROOT = Path(__file__).resolve().parent.parent
 
-# LangSmith og Google-SDK'et læser direkte fra os.environ, så .env lægges også derind.
+# LangSmith and the Google SDK read straight from os.environ, so .env is loaded there too.
 load_dotenv(ROOT / ".env")
 
 
@@ -35,9 +35,9 @@ def get_settings() -> Settings:
 
 
 def get_llm() -> ChatGoogleGenerativeAI:
-    """Gemini 3.x har faste sampling-indstillinger (temperature ignoreres).
-    Svar er derfor ikke 100 % deterministiske, så evals skal tåle lidt variation.
-    Brug `reply.text` frem for `reply.content`: content er en liste af blokke."""
+    """Gemini 3.x has fixed sampling settings (temperature is ignored).
+    Answers are therefore not fully deterministic, so evals must tolerate some variation.
+    Use `reply.text` rather than `reply.content`: content is a list of blocks."""
     s = get_settings()
     return ChatGoogleGenerativeAI(model=s.llm_model, google_api_key=s.google_api_key)
 

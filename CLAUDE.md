@@ -13,8 +13,7 @@ When code is added to this project, update this file to include:
 
 # About me
 
-I am a robotics engineer that finished msc in robot technology 2019. Have been working at Netcompany 2019-2020 and then drone company Upteko 2020-2026. Now I am looking for work and am touching up on different areas 
-to improve my skills.
+I am a robotics engineer that finished msc in robot technology 2019. Have been working at Netcompany 2019-2020 and then drone company Upteko 2020-2026. Now I am looking for work and am touching up on different areas to improve my skills.
 
 ## Core Workflow Rules
 
@@ -90,7 +89,9 @@ Helper scripts that are run manually from the terminal and are not part of the a
 smoke_test.py (checks key and model), ingest (builds /chroma_db) and similar.
 
 /.venv
-The Python virtual environment. Not in git. Always run Python from here: .venv\Scripts\python.exe
+The Python virtual environment. Not in git. Always run Python from here: .venv/Scripts/python.exe
+(Windows venv layout, so Scripts/ not bin/, even in bash.)
+
 
 # Secrets **Important**
 
@@ -112,16 +113,29 @@ The Python virtual environment. Not in git. Always run Python from here: .venv\S
 * Connect it to the user's background: ROS and state machines, acceptance testing and RAMS.
 * End each step with one sentence the user can use in the interview.
 
+
 ## Commands
-Known commands that are pre-approved
 
-# Tests
-.venv\Scripts\python.exe -m pip install -e ".[dev]"   # install
-.venv\Scripts\python.exe -m pytest tests\test_x.py::test_y   # run a single test
+Environment: Windows 11, commands run in Git Bash. Use bash syntax and forward slashes.
+Always use the venv Python: .venv/Scripts/python.exe
+Run all commands from the repo root.
 
-# Python scripts
-.venv\Scripts\python.exe scripts\smoke_test.py        # check key and model
-.venv\Scripts\python.exe scripts\ingest.py
-.venv\Scripts\python.exe scripts\try_retrieval.py.
+```bash
+# Setup
+.venv/Scripts/python.exe -m pip install -e ".[dev]"
 
-TODO: add uvicorn, eval and docker commands. Environment: Windows, PowerShell, always use .venv Python.
+# Tests (fast, no API key needed)
+.venv/Scripts/python.exe -m pytest -q
+.venv/Scripts/python.exe -m pytest tests/test_graph.py::test_track_known_parcel   # single test
+
+# Scripts
+.venv/Scripts/python.exe scripts/smoke_test.py       # check key and model
+.venv/Scripts/python.exe scripts/ingest.py           # rebuild chroma_db after changing data/docs
+.venv/Scripts/python.exe scripts/try_retrieval.py    # compare vector / keyword / hybrid search
+.venv/Scripts/python.exe scripts/ask.py "question"   # run the agent with per-node trace
+
+# Turn tracing off for one run
+LANGSMITH_TRACING=false .venv/Scripts/python.exe scripts/ask.py
+```
+
+TODO: add uvicorn, eval and docker commands as they are built.

@@ -1,0 +1,8 @@
+{
+  "graphs": {
+    "pakke_assistent": "./app/graph.py:graph"
+  },
+  "env": "./.env",
+  "python_version": "3.13",
+  "dependencies": ["."]
+}

@@ -1,9 +1,9 @@
 """Compare vector, keyword and hybrid search side by side.
 
 Run with the built-in example questions:
-    .venv\\Scripts\\python.exe scripts\\try_retrieval.py
+    .venv/Scripts/python.exe scripts/try_retrieval.py
 Or with your own question:
-    .venv\\Scripts\\python.exe scripts\\try_retrieval.py "Can I send a laptop?"
+    .venv/Scripts/python.exe scripts/try_retrieval.py "Can I send a laptop?"
 """
 
 import sys
