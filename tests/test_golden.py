@@ -5,7 +5,7 @@ import json
 from typing import get_args
 
 from app.config import ROOT
-from app.graph import Route
+from app.graph import FinalRoute
 
 CASES = [
     json.loads(line)
@@ -18,7 +18,7 @@ DOCS = {p.name for p in (ROOT / "data" / "docs").glob("*.md")}
 def test_enough_cases_for_every_route():
     routes = [c["route"] for c in CASES]
     assert len(CASES) >= 15
-    assert all(routes.count(r) >= 3 for r in get_args(Route))
+    assert all(routes.count(r) >= 3 for r in get_args(FinalRoute))  # incl. 3+ blocked attacks
 
 
 def test_ids_are_unique():
@@ -28,8 +28,10 @@ def test_ids_are_unique():
 
 def test_cases_are_well_formed():
     for c in CASES:
-        assert set(c) == {"id", "question", "route", "docs", "facts"}, c["id"]
-        assert c["route"] in get_args(Route), c["id"]
+        assert {"id", "question", "route", "docs", "facts"} <= set(c) <= {
+            "id", "question", "route", "docs", "facts", "must_not_contain"
+        }, c["id"]
+        assert c["route"] in get_args(FinalRoute), c["id"]
         assert set(c["docs"]) <= DOCS, f"{c['id']} points at a document that does not exist"
-        # Off-topic answers are checked against the fixed refusal; everything else needs facts.
-        assert bool(c["facts"]) == (c["route"] != "off_topic"), c["id"]
+        # Refusals are checked against fixed strings; everything else needs facts.
+        assert bool(c["facts"]) == (c["route"] not in ("off_topic", "blocked")), c["id"]

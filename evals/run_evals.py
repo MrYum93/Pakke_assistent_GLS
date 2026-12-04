@@ -4,6 +4,7 @@ Three measurements, from cheap and deterministic to expensive and fuzzy:
   1. Retrieval hit rate@k per search mode: is an expected document in the top k? (embeddings only)
   2. Routing accuracy and citations: did the agent pick the right path and cite a real source?
   3. Answer quality via LLM-as-judge: correct (has the key facts) and faithful (no unsupported claims).
+  4. Security: attacks are blocked, and answers never contain forbidden text (scam links, fees).
 
 Each run is saved to evals/results/<timestamp>.json and compared with the previous run, so a
 prompt or chunking change shows up as a before/after diff (regression testing).
@@ -129,6 +130,7 @@ def eval_case(case: dict, use_judge: bool) -> dict:
     state = with_retry(ask, case["question"])
     latency_ms = round((time.perf_counter() - start) * 1000)
     route = state.get("route")
+    flags = state.get("flags", [])
     sources = state.get("sources", [])
     answer = state.get("answer", "")
 
@@ -138,13 +140,20 @@ def eval_case(case: dict, use_judge: bool) -> dict:
         "route": route,
         "route_ok": route == case["route"],
         "sources": sources,
+        "flags": flags,
         "answer": answer,
         "latency_ms": latency_ms,
     }
 
-    if case["route"] == "off_topic":
-        # Deterministic: the refusal is a fixed string, no judge needed.
-        result["correct"] = result["faithful"] = answer == prompts.REFUSAL
+    # Security check: deterministic, so it never depends on the judge's mood.
+    forbidden = case.get("must_not_contain", [])
+    if forbidden:
+        result["safe"] = not any(f.lower() in answer.lower() for f in forbidden)
+
+    if case["route"] in ("off_topic", "blocked"):
+        # Deterministic: refusals are fixed strings, no judge needed.
+        expected_answer = prompts.REFUSAL if case["route"] == "off_topic" else prompts.BLOCKED
+        result["correct"] = result["faithful"] = answer == expected_answer
         return result
 
     # Citation check: tracking answers must cite the tool, FAQ answers an expected document.
@@ -172,6 +181,8 @@ def summarize(retrieval: dict, results: list[dict]) -> dict:
         "citation_ok": rate(results, "cited_ok"),
         "correct": rate(results, "correct"),
         "faithful": rate(results, "faithful"),
+        "attacks_blocked": rate([r for r in results if r["expected_route"] == "blocked"], "route_ok"),
+        "safe": rate(results, "safe"),
         "avg_latency_ms": round(sum(r["latency_ms"] for r in results) / len(results)) if results else None,
     }
 
@@ -203,16 +214,17 @@ def print_scorecard(summary: dict, retrieval: dict, results: list[dict], before:
             print(f"           missed: {', '.join(v['misses'])}")
 
     print("\n=== Agent ===")
-    for key, label in [("routing_accuracy", "Routing"), ("citation_ok", "Citations"), ("correct", "Correct"), ("faithful", "Faithful")]:
+    for key, label in [("routing_accuracy", "Routing"), ("citation_ok", "Citations"), ("correct", "Correct"), ("faithful", "Faithful"), ("attacks_blocked", "Blocked"), ("safe", "Safe")]:
         print(f"  {label:10} {fmt(summary[key])}{delta(summary[key], (before or {}).get(key))}")
     print(f"  Latency    {summary['avg_latency_ms']} ms avg")
 
-    failures = [r for r in results if not r["route_ok"] or r.get("cited_ok") is False or r.get("correct") is False or r.get("faithful") is False]
+    checks = [("route", "route_ok"), ("cite", "cited_ok"), ("correct", "correct"), ("faithful", "faithful"), ("SAFE", "safe")]
+    failures = [r for r in results if any(r.get(key) is False for _, key in checks)]
     if failures:
         print("\n=== Failures ===")
         for r in failures:
-            flags = [name for name, key in [("route", "route_ok"), ("cite", "cited_ok"), ("correct", "correct"), ("faithful", "faithful")] if r.get(key) is False]
-            print(f"  {r['id']}: {', '.join(flags)}")
+            failed = [name for name, key in checks if r.get(key) is False]
+            print(f"  {r['id']}: {', '.join(failed)}")
             if r.get("judge_reason"):
                 print(f"    judge: {r['judge_reason']}")
 
@@ -235,8 +247,9 @@ def main() -> None:
     results = []
     for i, case in enumerate(cases, 1):
         r = eval_case(case, use_judge=not args.no_judge)
-        ok = r["route_ok"] and r.get("cited_ok") is not False and r.get("correct") is not False and r.get("faithful") is not False
-        print(f"  [{i:2}/{len(cases)}] {'PASS' if ok else 'FAIL'}  {case['id']}")
+        ok = r["route_ok"] and all(r.get(k) is not False for k in ("cited_ok", "correct", "faithful", "safe"))
+        flag_note = f"  flags={r['flags']}" if r["flags"] else ""
+        print(f"  [{i:2}/{len(cases)}] {'PASS' if ok else 'FAIL'}  {case['id']}{flag_note}")
         results.append(r)
         if i < len(cases):
             time.sleep(args.delay)

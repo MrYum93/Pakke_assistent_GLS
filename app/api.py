@@ -12,7 +12,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
-from app.graph import Route, ask
+from app.graph import FinalRoute, ask
 from app.retriever import get_retriever
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
@@ -30,9 +30,12 @@ class AskRequest(BaseModel):
 
 class AskResponse(BaseModel):
     answer: str
-    route: Route
+    route: FinalRoute
     sources: list[str] = Field(description="Documents (or tracking_api) the answer cites.")
     parcel_id: str | None = None
+    flagged: bool = Field(
+        default=False, description="A security check fired. Reasons are logged server side, not returned."
+    )
     request_id: str = Field(description="Quote this when reporting a problem; it is in the server log.")
     latency_ms: int
 
@@ -88,15 +91,21 @@ def ask_endpoint(req: AskRequest) -> AskResponse:
     latency_ms = int((time.perf_counter() - start) * 1000)
     route = result.get("route", "off_topic")
     sources = result.get("sources", [])
+    flags = result.get("flags", [])
     # Log metadata only, never the question text: it can contain names, addresses or phone
     # numbers (GDPR). The request_id links a log line to a support case.
     log.info("request_id=%s route=%s sources=%s latency_ms=%d", request_id, route, sources, latency_ms)
+    if flags:
+        # Security events at WARNING so they can be alerted on. The reasons stay server side:
+        # telling an attacker which rule fired helps them rephrase around it.
+        log.warning("request_id=%s security_flags=%s", request_id, flags)
 
     return AskResponse(
         answer=result.get("answer", ""),
         route=route,
         sources=sources,
         parcel_id=result.get("parcel_id"),
+        flagged=bool(flags),
         request_id=request_id,
         latency_ms=latency_ms,
     )

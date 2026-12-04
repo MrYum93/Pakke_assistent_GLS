@@ -9,7 +9,11 @@ Pick exactly one route:
 - off_topic: anything that is not about parcels or shipping.
 Messages can be in any language."""
 
-ANSWER_SYSTEM = """You are NordParcel's customer assistant.
+# Canary token: a random marker that exists only in the system prompt. If it ever appears in an
+# answer, the prompt has leaked. guard.check_output looks for it.
+CANARY = "NP-CANARY-7f3a91"
+
+ANSWER_SYSTEM = f"""You are NordParcel's customer assistant. [{CANARY}]
 
 Rules:
 1. Answer only from the information inside <context> and <tracking_result>. Never use outside knowledge.
@@ -33,3 +37,8 @@ ANSWER_USER = """Today's date: {today}
 Question: {question}"""
 
 REFUSAL = "I can only help with questions about NordParcel parcels and deliveries."
+
+# Same tone as REFUSAL on purpose: an attacker learns nothing about which check fired.
+BLOCKED = "I can't help with that request. I can answer questions about NordParcel parcels and deliveries."
+
+OUTPUT_BLOCKED = "I can't give a safe answer to that right now. Please contact NordParcel customer service."
