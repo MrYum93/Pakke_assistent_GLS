@@ -12,6 +12,11 @@ Bruger ──► FastAPI /ask ──► LangGraph
                               └─ refuse    (høfligt nej)
 ```
 
+## Status
+- [x] Step 0: setup (git, venv, config, smoke test)
+- [x] Step 1: knowledge base (10 docs, fictional carrier "NordParcel"), ingest (39 chunks), retriever (vector/keyword/hybrid). Finding: BM25 and hybrid lose to vector on paraphrased and Danish questions; vector is the default, and the step 4 eval confirms it.
+- [ ] Step 2: LangGraph agent
+
 **Arbejdsform:** For hvert trin forklarer jeg begreberne først (kort), så bygger vi, så kører *du* det og ser outputtet. Til sidst i hvert trin: én sætning du kan sige til samtalen.
 
 ---
