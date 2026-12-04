@@ -9,6 +9,7 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 from langchain_google_genai import ChatGoogleGenerativeAI, GoogleGenerativeAIEmbeddings
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -20,10 +21,11 @@ load_dotenv(ROOT / ".env")
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=ROOT / ".env", extra="ignore")
 
-    google_api_key: str
+    # SecretStr: printing or logging settings shows '**********', never the key itself.
+    google_api_key: SecretStr
     llm_model: str = "gemini-3.5-flash-lite"
     embedding_model: str = "models/gemini-embedding-001"
-    tavily_api_key: str = ""
+    tavily_api_key: SecretStr = SecretStr("")
 
     docs_dir: Path = ROOT / "data" / "docs"
     chroma_dir: Path = ROOT / "chroma_db"
@@ -31,7 +33,8 @@ class Settings(BaseSettings):
 
 @lru_cache
 def get_settings() -> Settings:
-    return Settings()
+    # pyright cannot see that pydantic-settings fills google_api_key from the environment.
+    return Settings()  # pyright: ignore[reportCallIssue]
 
 
 def get_llm() -> ChatGoogleGenerativeAI:
@@ -39,9 +42,9 @@ def get_llm() -> ChatGoogleGenerativeAI:
     Answers are therefore not fully deterministic, so evals must tolerate some variation.
     Use `reply.text` rather than `reply.content`: content is a list of blocks."""
     s = get_settings()
-    return ChatGoogleGenerativeAI(model=s.llm_model, google_api_key=s.google_api_key)
+    return ChatGoogleGenerativeAI(model=s.llm_model, api_key=s.google_api_key)
 
 
 def get_embeddings() -> GoogleGenerativeAIEmbeddings:
     s = get_settings()
-    return GoogleGenerativeAIEmbeddings(model=s.embedding_model, google_api_key=s.google_api_key)
+    return GoogleGenerativeAIEmbeddings(model=s.embedding_model, api_key=s.google_api_key)

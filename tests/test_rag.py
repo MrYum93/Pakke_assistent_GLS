@@ -39,7 +39,7 @@ def test_chunk_body_respects_size_limit():
 def test_rrf_rewards_agreement_between_rankings():
     # "b" is 2nd in both lists, "a" and "c" are 1st in only one list each.
     scores = reciprocal_rank_fusion([["a", "b"], ["c", "b"]])
-    assert max(scores, key=scores.get) == "b"
+    assert max(scores, key=lambda cid: scores[cid]) == "b"
 
 
 def test_tokenize_lowercases_and_keeps_numbers():

@@ -44,7 +44,7 @@ def test_track_unknown_parcel():
 
 @pytest.mark.parametrize("route, node", [("faq", "retrieve"), ("tracking", "track"), ("off_topic", "refuse")])
 def test_route_after_router(route, node):
-    assert route_after_router({"route": route}) == node
+    assert route_after_router({"question": "q", "route": route}) == node
 
 
 def test_cited_sources_drops_hallucinated_files():

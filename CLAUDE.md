@@ -102,10 +102,11 @@ The Python virtual environment. Not in git. Always run Python from here: .venv/S
 
 # Agent behavior
 
-1. PLAN.md is the approved plan. Only ask when a choice is not covered by the plan or cannot be undone.
-2. Only ask clarifying questions that actually block the work.
-3. Understand the objective.
-4. Improve weak areas.
+1. Never read or change anything outside this project folder.
+2. PLAN.md is the approved plan. Only ask when a choice is not covered by the plan or cannot be undone.
+3. Only ask clarifying questions that actually block the work.
+4. Understand the objective.
+5. Improve weak areas.
 
 # Learning purpose
 

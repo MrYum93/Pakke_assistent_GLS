@@ -82,7 +82,8 @@ class Retriever:
 
     def vector_search(self, query: str, k: int) -> list[tuple[str, float]]:
         results = self.store.similarity_search_with_score(query, k=k)
-        return [(doc.id, 1.0 - distance) for doc, distance in results]  # cosine distance -> similarity
+        # Cosine distance -> similarity. Every chunk is stored with an id, so doc.id is never None here.
+        return [(doc.id, 1.0 - distance) for doc, distance in results if doc.id is not None]
 
     def keyword_search(self, query: str, k: int) -> list[tuple[str, float]]:
         scores = self.bm25.get_scores(tokenize(query))
