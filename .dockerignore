@@ -1,0 +1,17 @@
+# Secrets never go into the build context, so they cannot end up in the image by accident.
+.env
+.env.*
+
+# Local-only and generated files: the index is rebuilt inside the image.
+.venv/
+chroma_db/
+evals/
+tests/
+scripts/
+.git/
+.langgraph_api/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+build/
