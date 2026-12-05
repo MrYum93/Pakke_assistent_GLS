@@ -22,7 +22,7 @@ from langgraph.graph import END, START, StateGraph
 from pydantic import BaseModel, Field
 
 from app.config import get_llm
-from app.guard import check_context, check_input, check_output
+from app.guard import check_context, check_input, check_output, check_tool_result
 from app.prompts import ANSWER_SYSTEM, ANSWER_USER, BLOCKED, OUTPUT_BLOCKED, REFUSAL, ROUTER_SYSTEM
 from app.retriever import get_retriever
 from app.tools import extract_parcel_id, track_parcel
@@ -92,7 +92,9 @@ def track_node(state: AgentState) -> AgentUpdate:
     parcel_id = state.get("parcel_id")
     if not parcel_id:
         return {"tracking": {"ok": False, "error": "missing_id", "message": "Ask the customer for the 11-digit tracking number."}}
-    return {"tracking": track_parcel(parcel_id)}
+    # Tool output is untrusted too: a sender can type anything into a delivery note.
+    tracking, flags = check_tool_result(track_parcel(parcel_id), tool="tracking_api")
+    return {"tracking": tracking, "flags": flags}
 
 
 def retrieve_node(state: AgentState) -> AgentUpdate:

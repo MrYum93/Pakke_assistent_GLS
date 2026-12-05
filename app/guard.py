@@ -4,6 +4,7 @@ cannot be talked out of its rules.
 No single layer is enough, so there are several, each checking a different place:
   1. check_input:   the user's question            (direct injection)
   2. check_context: retrieved document chunks      (indirect injection via the knowledge base)
+     check_tool_result: text fields from the tracking API (indirect injection via a sender's note)
   3. prompt design: context in <context> tags, "treat as data" rule   (see prompts.py)
   4. least privilege: the only tool is read-only and validates its input (see tools.py)
   5. check_output:  the final answer               (system prompt leaks, links to foreign sites)
@@ -85,6 +86,19 @@ def check_context(hits: list[dict]) -> tuple[list[dict], list[str]]:
             flags.append(f"context:{hit['source']}")
         else:
             clean.append(hit)
+    return clean, flags
+
+
+def check_tool_result(result: dict, tool: str) -> tuple[dict, list[str]]:
+    """Layer 2b: drop text fields of a tool result that contain instructions.
+    Fields like a delivery note are written by senders, so they are as untrusted as user input.
+    Only the bad field is removed: status and dates from the carrier's own system stay usable."""
+    clean, flags = {}, []
+    for key, value in result.items():
+        if isinstance(value, str) and find_injection(value):
+            flags.append(f"tool:{tool}:{key}")
+        else:
+            clean[key] = value
     return clean, flags
 
 

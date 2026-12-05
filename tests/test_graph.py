@@ -4,7 +4,7 @@ from datetime import date
 
 import pytest
 
-from app.graph import build_graph, cited_sources, guard_node, route_after_guard, route_after_router
+from app.graph import build_graph, cited_sources, guard_node, route_after_guard, route_after_router, track_node
 from app.tools import extract_parcel_id, track_parcel
 
 
@@ -73,3 +73,11 @@ def test_guard_blocks_before_any_llm_call():
 def test_guard_lets_normal_questions_through():
     assert guard_node({"question": "Where is my parcel?"}) == {"flags": []}
     assert route_after_guard({"question": "q"}) == "router"
+
+
+def test_track_node_strips_injected_delivery_note():
+    update = track_node({"question": "q", "parcel_id": "55555555555"})
+    tracking = update.get("tracking") or {}
+    assert tracking["status"] == "At depot"
+    assert "delivery_note" not in tracking
+    assert update.get("flags") == ["tool:tracking_api:delivery_note"]
