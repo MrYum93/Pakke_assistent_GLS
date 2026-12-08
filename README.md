@@ -201,4 +201,37 @@ scripts/      smoke test, ingest, retrieval comparison, ask with per-node trace
 
 ## What I learned
 
-<!-- Written by me: three things that actually surprised me while building this. -->
+**1. GenAI runs off in its own direction fast. LangGraph keeps it on a track.**
+Give a model a free hand and it picks its own next step, and a small early mistake grows with
+every step. LangGraph makes the agent a state machine: code owns the states, the edges and the
+exits, and the model only acts inside one node. Coming from ROS, that felt familiar. This project
+uses a router with no loop, but if an agent loops over tools, cap the loop and give it a safe way
+out:
+
+```mermaid
+graph TD;
+    start([start]) --> agent
+    agent -. "no tool call" .-> answer([answer])
+    agent -. "tool call, budget left" .-> tools
+    agent -. "tool call, budget spent" .-> give_up["give_up: I don't know,<br/>hand over to a human"]
+    tools -- "tool_calls += 1" --> agent
+    give_up --> done([end])
+    answer --> done
+```
+
+The cap does not stop hallucination on its own; grounding in the retrieved documents does that.
+What the cap stops is the drift, and it turns "keep guessing" into "I don't know".
+
+**2. The AI that writes the code needs the same control.**
+It fails beautifully and fast: the code looks right and is written with full confidence. What
+kept it on course was a `CLAUDE.md` with hard rules, an approved `PLAN.md`, and checks that do not
+trust the author: tests, pyright and evals. Example: the code used the system clock for dates.
+It looked fine, but the next day the eval score dropped, because the test data was written for
+4 December. The eval caught it, not a review.
+
+**3. Guardrails start at the RAG input.**
+I thought prompt injection was about the user's question. But with RAG, the documents and the
+tool results are input too. A fake "29 DKK redelivery fee" in a poisoned document passed every
+check, and the judge rated the answer "faithful", because it was faithful to a poisoned source.
+Faithfulness is not truth. The control belongs at ingest (approved sources, review, provenance),
+and the prompt and output checks are the backup.
