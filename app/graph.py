@@ -13,7 +13,6 @@ import json
 import operator
 import re
 from dataclasses import asdict
-from datetime import date
 from functools import lru_cache
 from typing import Annotated, Literal, Required, TypedDict, cast
 
@@ -21,7 +20,7 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from langgraph.graph import END, START, StateGraph
 from pydantic import BaseModel, Field
 
-from app.config import get_llm
+from app.config import get_llm, today
 from app.guard import check_context, check_input, check_output, check_tool_result
 from app.prompts import ANSWER_SYSTEM, ANSWER_USER, BLOCKED, OUTPUT_BLOCKED, REFUSAL, ROUTER_SYSTEM
 from app.retriever import get_retriever
@@ -117,7 +116,7 @@ def generate_node(state: AgentState) -> AgentUpdate:
             # "no update for 10 business days = lost".
             HumanMessage(
                 ANSWER_USER.format(
-                    today=date.today().isoformat(), context=context, tracking=tracking, question=state["question"]
+                    today=today().isoformat(), context=context, tracking=tracking, question=state["question"]
                 )
             ),
         ]

@@ -7,6 +7,8 @@ cancel parcels or see other customers' data. The input is validated before any l
 import re
 from datetime import date, datetime, timedelta
 
+from app.config import today as app_today
+
 PARCEL_ID_PATTERN = re.compile(r"^\d{11}$")
 
 # Finds 11 digits even when written with spaces or dashes, e.g. "3333 3333 333".
@@ -79,5 +81,5 @@ def track_parcel(parcel_id: str, today: date | None = None) -> dict:
         return {"ok": False, "error": "not_found", "message": f"No parcel found with tracking number {parcel_id}."}
     # Date math is done here, not by the LLM: small models are unreliable at arithmetic.
     last_update = datetime.strptime(record["last_update"], "%Y-%m-%d %H:%M").date()
-    days = business_days_between(last_update, today or date.today())
+    days = business_days_between(last_update, today or app_today())
     return {"ok": True, "parcel_id": parcel_id, **record, "business_days_since_update": days}

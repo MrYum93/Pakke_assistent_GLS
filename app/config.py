@@ -4,6 +4,8 @@ pydantic-settings reads .env and environment variables and validates the types. 
 is missing, the program fails at startup instead of in the middle of a call (fail fast).
 """
 
+import os
+from datetime import date
 from functools import lru_cache
 from pathlib import Path
 
@@ -29,6 +31,15 @@ class Settings(BaseSettings):
 
     docs_dir: Path = ROOT / "data" / "docs"
     chroma_dir: Path = ROOT / "chroma_db"
+
+
+def today() -> date:
+    """The app's clock. Every date the agent uses (tool date math and the prompt) comes from here.
+
+    TODAY_OVERRIDE=YYYY-MM-DD freezes it, so evals and demos give the same answer on any day.
+    Read from os.environ, not Settings, so it works in tests without an API key."""
+    override = os.environ.get("TODAY_OVERRIDE")
+    return date.fromisoformat(override) if override else date.today()
 
 
 @lru_cache

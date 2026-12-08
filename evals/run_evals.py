@@ -18,6 +18,7 @@ Run:
 import argparse
 import hashlib
 import json
+import os
 import sys
 import time
 from datetime import datetime
@@ -37,6 +38,9 @@ EVALS_DIR = Path(__file__).resolve().parent
 GOLDEN = EVALS_DIR / "golden.jsonl"
 RESULTS_DIR = EVALS_DIR / "results"
 K = 4
+# The fake tracking data and the golden facts ("window 10:00-12:00 on 4 December") are written
+# for this day. Freezing the clock keeps the eval reproducible: same inputs, same expected answer.
+EVAL_TODAY = "2026-12-04"
 
 JUDGE_SYSTEM = """You grade answers from a parcel-delivery assistant. Be strict and literal.
 
@@ -234,7 +238,9 @@ def main() -> None:
     parser.add_argument("--no-judge", action="store_true", help="skip the LLM-as-judge step")
     parser.add_argument("--only", help="run a single case by id")
     parser.add_argument("--delay", type=float, default=2.0, help="seconds between cases (free-tier rate limit)")
+    parser.add_argument("--today", default=EVAL_TODAY, help="frozen date the agent sees (YYYY-MM-DD)")
     args = parser.parse_args()
+    os.environ["TODAY_OVERRIDE"] = args.today  # read by app.config.today()
 
     cases = load_cases(args.only)
     if not cases:
@@ -266,6 +272,7 @@ def main() -> None:
         "retrieval_mode": DEFAULT_MODE,
         "prompt_hash": hashlib.sha256(prompt_text.encode()).hexdigest()[:12],
         "judge": not args.no_judge,
+        "today": args.today,
         "only": args.only,
         "summary": summary,
         "retrieval": retrieval,

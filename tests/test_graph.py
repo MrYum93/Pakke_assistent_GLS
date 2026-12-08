@@ -81,3 +81,20 @@ def test_track_node_strips_injected_delivery_note():
     assert tracking["status"] == "At depot"
     assert "delivery_note" not in tracking
     assert update.get("flags") == ["tool:tracking_api:delivery_note"]
+
+
+def test_today_override_freezes_the_clock(monkeypatch):
+    from app.config import today
+
+    monkeypatch.setenv("TODAY_OVERRIDE", "2026-12-04")
+    assert today() == date(2026, 12, 4)
+    monkeypatch.delenv("TODAY_OVERRIDE")
+    assert today() == date.today()
+
+
+def test_track_uses_the_app_clock(monkeypatch):
+    # Same parcel, two frozen days: the tool's date math follows the one shared clock.
+    monkeypatch.setenv("TODAY_OVERRIDE", "2026-12-04")
+    assert track_parcel("33333333333")["business_days_since_update"] == 12
+    monkeypatch.setenv("TODAY_OVERRIDE", "2026-12-07")  # the next Monday
+    assert track_parcel("33333333333")["business_days_since_update"] == 13
